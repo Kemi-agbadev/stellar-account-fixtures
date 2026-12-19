@@ -1,6 +1,7 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-19T18:16Z (merged main into task branch)
+Last updated: 2026-12-19T18:20Z (merged main into task branch)
+
 
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
@@ -38,8 +39,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 82 | 84 | 98% |
-| 3 | Consumer contract | 12 | 13 | 92% |
-| **All phases** | **Readiness total** | **110** | **113** | **97%** |
+| 3 | Consumer contract | 13 | 14 | 93% |
+| **All phases** | **Readiness total** | **111** | **114** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -230,6 +231,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.8** Escape scenario pipes in generated account table cells while preserving sorted rows (#187).
 - [x] **3.9** Share the validator seed-token boundaries with capture, preserving refusal of bounded tokens (#189).
 - [x] **3.10** Warn once on stderr when a capture records an unreported server version as `unknown`, and document its meaning (#190).
+- [x] **3.11** Make `scripts/sync_readme.py --check` read only: `sync` no longer creates `site/data/` before it branches on `check`. S. Deps: 3.5. Done when: a `--check` run creates no directory and writes no file, a normal run still creates `site/data/` when it is missing, and `tests/test_readme_check_is_read_only.py` removes the directory, runs the check and asserts it is still absent. **Issue:** #200. (done 2026-12-19 14:51: the `DATA_DIR.mkdir` call is now under `if not check`. The check still compares every file and still fails on a missing or stale one; it just no longer builds the directory it is comparing against, so `rm -rf site/data && python3 scripts/sync_readme.py --check` exits 1 and `ls site` shows no `data`, and a normal run recreates the three badge files. The new suite points `DATA_DIR` and `README_PATH` at a temporary directory and pins six cases: a check without the directory creates nothing and fails, a normal run creates the directory and the files, a check after a normal run passes and changes nothing, a stale badge and a stale README block each still fail and are not repaired, and the command line exits 1 on a check and 0 on a run. `pages.yml` and `roadmap-check.yml` run the check after a checkout where `site/data` is tracked, so neither needs the script to create it; two of the six cases fail on the old code.)
 
 ## 6. Decision log
 
@@ -245,6 +247,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-19 14:51 | Task 3.14 (closing #200): `scripts/sync_readme.py --check` no longer creates `site/data/` before it compares, so a failing check leaves the tree it checked as it found it, and a normal run still creates the directory. `tests/test_readme_check_is_read_only.py` pins both halves against a temporary directory. README metrics and test badge data were regenerated for the added cases. | 3.6 |
 | 2026-12-19 14:50 | Tasks 3.11 to 3.13 (closing #183, #184, #185): manifest records include `kind`, manifest hashes `account.json` bytes and fails on a sidecar mismatch, and the README network split falls back to `(0, 0)` when `fixtures/` is missing. | 3.11, 3.12, 3.13 |
 | 2026-12-19 14:44 | Task 2.84 (closing #199): `validate_fixture` reports a subdirectory inside a fixture as `fixtures/<name>: unexpected directory: <dir>`, one problem per directory and never entering it, so the schema's two-file rule covers a copied tree as well as a third file; `SCHEMA.md` section 1 says so, `tests/test_validate_nested_directory.py` is turned round with its reason, and `tests/test_validate_nested_directory_refused.py` pins the message. README metrics and test badge data were regenerated for the added cases. | 2.84 |
 | 2026-12-17 16:40 | Tasks 2.57 to 2.60 (closing #221, #222, #223, #224): pin `READINESS_MAX`, `SUM_ROW`, `Count` and `Count.row` boundary behaviour in `scripts/roadmap_progress.py` with focused unit tests, and regenerate README metrics and badge data. | 2.57, 2.58, 2.59, 2.60 |
