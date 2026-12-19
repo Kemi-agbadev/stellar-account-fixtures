@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-19T18:20Z (merged main into task branch)
+Last updated: 2026-12-19T18:22Z (merged main into task branch)
 
 
 
@@ -39,8 +39,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 82 | 84 | 98% |
-| 3 | Consumer contract | 13 | 14 | 93% |
-| **All phases** | **Readiness total** | **111** | **114** | **97%** |
+| 3 | Consumer contract | 14 | 15 | 93% |
+| **All phases** | **Readiness total** | **112** | **115** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -232,6 +232,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.9** Share the validator seed-token boundaries with capture, preserving refusal of bounded tokens (#189).
 - [x] **3.10** Warn once on stderr when a capture records an unreported server version as `unknown`, and document its meaning (#190).
 - [x] **3.11** Make `scripts/sync_readme.py --check` read only: `sync` no longer creates `site/data/` before it branches on `check`. S. Deps: 3.5. Done when: a `--check` run creates no directory and writes no file, a normal run still creates `site/data/` when it is missing, and `tests/test_readme_check_is_read_only.py` removes the directory, runs the check and asserts it is still absent. **Issue:** #200. (done 2026-12-19 14:51: the `DATA_DIR.mkdir` call is now under `if not check`. The check still compares every file and still fails on a missing or stale one; it just no longer builds the directory it is comparing against, so `rm -rf site/data && python3 scripts/sync_readme.py --check` exits 1 and `ls site` shows no `data`, and a normal run recreates the three badge files. The new suite points `DATA_DIR` and `README_PATH` at a temporary directory and pins six cases: a check without the directory creates nothing and fails, a normal run creates the directory and the files, a check after a normal run passes and changes nothing, a stale badge and a stale README block each still fail and are not repaired, and the command line exits 1 on a check and 0 on a run. `pages.yml` and `roadmap-check.yml` run the check after a checkout where `site/data` is tracked, so neither needs the script to create it; two of the six cases fail on the old code.)
+- [x] **3.15** Read the network root document once per `tools/capture.py` run: `capture()` writes the bytes `verify_network` already checked instead of fetching `<endpoint>/` a second time. S. Deps: 2.37. Done when: a capture against a fake network makes one request for the root and one for the account, the written root is the verified document, and `tests/test_capture_root_single_fetch.py` counts the requests and fails on the old code. **Issue:** #201. (done 2026-12-19 14:54: a new `read_root(endpoint, expected)` fetches once, applies the unchanged `ROOT_CAP` and passphrase checks and returns `(version, body)`; `verify_network` is kept as a wrapper that returns the version, so its callers and its three existing test modules did not change; `capture()` takes both values from `read_root` and no longer calls `fetch` for the root. Request counts for one capture against the fake network: root 2 and account 1 before, root 1 and account 1 after. The written file is also now the document that was verified: under the old code a root that changed between the two reads was written without its passphrase being checked, which the new suite pins with a second root of the wrong network. Three of its six cases fail on the old code.)
 
 ## 6. Decision log
 
@@ -247,7 +248,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
-| 2026-12-19 14:51 | Task 3.14 (closing #200): `scripts/sync_readme.py --check` no longer creates `site/data/` before it compares, so a failing check leaves the tree it checked as it found it, and a normal run still creates the directory. `tests/test_readme_check_is_read_only.py` pins both halves against a temporary directory. README metrics and test badge data were regenerated for the added cases. | 3.6 |
+| 2026-12-19 14:54 | Task 3.15 (closing #201): `tools/capture.py` fetches the root document once per run and writes the bytes it verified, through a new `read_root` that `verify_network` wraps; `tests/test_capture_root_single_fetch.py` counts the requests. README metrics and test badge data were regenerated for the added cases. | 3.15 |
+| 2026-12-19 14:51 | Task 3.14 (closing #200): `scripts/sync_readme.py --check` no longer creates `site/data/` before it compares, so a failing check leaves the tree it checked as it found it, and a normal run still creates the directory. `tests/test_readme_check_is_read_only.py` pins both halves against a temporary directory. README metrics and test badge data were regenerated for the added cases. | 3.14 |
 | 2026-12-19 14:50 | Tasks 3.11 to 3.13 (closing #183, #184, #185): manifest records include `kind`, manifest hashes `account.json` bytes and fails on a sidecar mismatch, and the README network split falls back to `(0, 0)` when `fixtures/` is missing. | 3.11, 3.12, 3.13 |
 | 2026-12-19 14:44 | Task 2.84 (closing #199): `validate_fixture` reports a subdirectory inside a fixture as `fixtures/<name>: unexpected directory: <dir>`, one problem per directory and never entering it, so the schema's two-file rule covers a copied tree as well as a third file; `SCHEMA.md` section 1 says so, `tests/test_validate_nested_directory.py` is turned round with its reason, and `tests/test_validate_nested_directory_refused.py` pins the message. README metrics and test badge data were regenerated for the added cases. | 2.84 |
 | 2026-12-17 16:40 | Tasks 2.57 to 2.60 (closing #221, #222, #223, #224): pin `READINESS_MAX`, `SUM_ROW`, `Count` and `Count.row` boundary behaviour in `scripts/roadmap_progress.py` with focused unit tests, and regenerate README metrics and badge data. | 2.57, 2.58, 2.59, 2.60 |
