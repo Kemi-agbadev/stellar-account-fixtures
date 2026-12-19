@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-19T13:43Z (capture roots, synthetic manifest ledger and roadmap diagnostics)
+Last updated: 2026-12-19T17:40Z (merge upstream and retain all corpus fixes)
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
@@ -36,9 +36,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 80 | 82 | 98% |
-| 3 | Consumer contract | 6 | 7 | 86% |
-| **All phases** | **Readiness total** | **102** | **105** | **97%** |
+| 2 | Coverage | 81 | 83 | 98% |
+| 3 | Consumer contract | 9 | 10 | 90% |
+| **All phases** | **Readiness total** | **106** | **109** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -210,6 +210,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 
 - [x] **2.81** Pin relative `validate.py --root` from a foreign working directory (#178) with an absolute script path and exact success output.
 - [x] **2.82** Make stale roadmap checks print only the actionable stderr line while preserving exit 1; current checks remain silent (#181).
+- [x] **2.83** Compare fixture ids against the actual directory name without parsing diagnostic labels (#188); preserve kebab-case refusal and problem order.
 
 ### Phase 3: Consumer contract
 
@@ -221,6 +222,9 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 
 - [x] **3.6** Default capture to the repository root from any working directory and preserve explicit overrides (#179); document and display the default in CLI help.
 - [x] **3.7** Omit uncaptured ledger provenance from synthetic manifest records and retain captured output byte for byte (#180).
+- [x] **3.8** Escape scenario pipes in generated account table cells while preserving sorted rows (#187).
+- [x] **3.9** Share the validator seed-token boundaries with capture, preserving refusal of bounded tokens (#189).
+- [x] **3.10** Warn once on stderr when a capture records an unreported server version as `unknown`, and document its meaning (#190).
 
 ## 6. Decision log
 
@@ -285,7 +289,9 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 | 2026-11-02 12:42 | Six mainnet accounts, `validate.py`, `tools/capture.py` and `test_validate.py` land in the first commit on `main`, captured from `horizon.stellar.org` on Horizon 30.0.0 at ledgers 65266813 to 65266866 and written as sorted-key JSON with one sidecar each. `validate.py` checks every sidecar against the bytes beside it and against the shape vocabulary. Eight defects were found by writing the tests and fixed in the same work, all of them in the code rather than in a fixture: `REQUIRED` demanded the five provenance keys from a `synthetic` fixture that `check_common` forbids them, so no synthetic fixture could ever validate; `load_manifest` read the sidecar with `read_text`, whose universal newlines turned CRLF into LF before the CRLF check could see it, so that check was dead code; `check_root` indexed `NETWORKS[network]` with an unvalidated key, so a sidecar naming a made-up network plus a file of that name raised instead of reporting; `shapes_of` did unguarded arithmetic and iteration over body fields, so a threshold written as a string crashed the validator rather than failing it; `tools/capture.py` accepted a `G`-shaped address whose CRC16 does not verify, so a typo cost a Horizon round trip instead of a refusal; its local refusals ran after the request rather than before it; the root document was parsed with no guard, so an HTML error page raised instead of refusing; and `urllib` follows a 3xx by default, which is the one that matters most here, because a redirect would have written bytes served from somewhere else under the URL the sidecar records as its source and the passphrase check on the root document would never have seen it. `fetch` now uses an opener that refuses a redirect, and the loopback suite covers that and the size cap. `issuer-auth-required`'s scenario said 152 sponsorships where the bytes say `num_sponsoring` is 150; corrected, and that drift is why 0.6 is open. `SCHEMA.md` is version 1, `README.md` states the eight uncovered labels rather than implying coverage, and its report block is the command's output with a staleness note rather than a hand-written list. Not verified: any GitHub state at all, since this document was written before the repository existed. Verified locally: `validate.py` exits 0, 95 tests pass on Python 3.12.3 and again on 3.11.16, `ruff check` and `ruff format --check` are clean, `mypy` is clean on three files, and the `shape` line `capture.py` now generates is byte-identical to the six already on disk. | 0.1 to 0.5, 0.6 left open |
 | 2026-12-09 22:40 | ci: add the supply-chain malware scan gate. It scans every tracked file for the PolinRider indicators (invisible Unicode, decode-and-eval loaders, install-hook droppers, VS Code auto-run tasks, credential harvesting and exfiltration endpoints) plus risky workflow triggers, and runs OSV-Scanner over the lockfiles. The workflow runs on `pull_request` and on `push` to `main` with a read-only token, so a pull request under scan cannot reach secrets. | none ticked |
 |---|---|---|
+| 2026-12-19T17:40Z | Merge upstream root, manifest and roadmap-output fixes; retain this PR changes as tasks 2.83 and 3.8 to 3.10, then regenerate progress and metrics. | 2.83, 3.8, 3.9, 3.10 |
 | 2026-12-19T13:43Z | Align capture root defaults with validation, omit synthetic ledger provenance, pin relative-root CLI validation and simplify stale-roadmap diagnostics. Closes #178, #179, #180, #181. | 2.81, 2.82, 3.6, 3.7 |
+| 2026-12-19T13:51Z | Fix scenario table escaping, directory id comparison, seed boundaries and missing-version disclosure. | 2.83, 3.8, 3.9, 3.10 |
 | 2026-12-18 06:27 | Tasks 2.77 and 2.78 to 2.80 (closing #203, #204, #205, #206): checked the hand-written `README.md` layout tree against `fixtures/` and `corpus/` on disk in `tests/test_readme_fixture_tree.py` and brought the drifted tree block up to date (#203); emitted `REPORT_UNREADABLE` (`(unreadable)`) on early returns in `validate_fixture` under `--report` with `tests/test_validate_report_incomplete.py` (#204); kept and commented both `scenario_error` guards in `tools/capture.py` because `tests/test_tools_capturepy_sidecar.py` tests `sidecar()` directly, and pinned exact refusal messages (#205); extracted `REQUEST_TIMEOUT = 15` in `tools/capture.py`, documented the fixed timeout in `README.md`, and added `tests/test_capture_timeout.py` (#206). Regenerated roadmap progress and README metrics/badges. | 2.77, 2.78, 2.79, 2.80 |
 | 2026-12-17 16:41 | Tasks 2.73 to 2.76 (closing #217, #218, #219, #220): pin `TASK_RE`, `GATE_RE`, `PHASE_RE` and `BACKLOG_PHASE` boundary behaviour in focused `scripts/roadmap_progress.py` tests, and regenerate README metrics and badge data. | 2.73, 2.74, 2.75, 2.76 |
 | 2026-12-17 16:42 | Tasks 2.69, 2.70, 2.71, 2.72 (closing #207, #208, #209, #210): extract `where` in `check_root`, document repository-relative problem prefixes in `SCHEMA.md` Section 6, and pin root prefixes in `tests/test_validate_root_prefix.py`; rename the single-file check in `tests/test_manifest.py` and add the tracked-file em-dash walk in `tests/test_no_em_dashes.py`; extract `BADGE_SCHEMA_VERSION = 1` in `scripts/sync_readme.py` with `tests/test_readme_badge_schema.py`; require both `account.json` and `fixture.toml` in `count_fixtures()` with `tests/test_readme_half_fixture.py`. README metrics and test badge data were regenerated for the added test cases. | 2.69, 2.70, 2.71, 2.72 |
