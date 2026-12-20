@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-19T18:27Z (task 3.13)
+Last updated: 2026-12-19T18:35Z (add contributor guides for roadmap, metrics, checks and labels)
 
 
 
@@ -38,9 +38,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 82 | 84 | 98% |
+| 2 | Coverage | 86 | 88 | 98% |
 | 3 | Consumer contract | 15 | 16 | 94% |
-| **All phases** | **Readiness total** | **113** | **116** | **97%** |
+| **All phases** | **Readiness total** | **117** | **120** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -214,6 +214,10 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **2.82** Make stale roadmap checks print only the actionable stderr line while preserving exit 1; current checks remain silent (#181).
 - [x] **2.83** Compare fixture ids against the actual directory name without parsing diagnostic labels (#188); preserve kebab-case refusal and problem order.
 - [x] **2.84** Refuse a subdirectory inside a fixture in `validate_fixture`, naming it as `fixtures/<name>: unexpected directory: <dir>`. S. Deps: none. Done when: a subdirectory inside a fixture produces one problem naming it, `python3 validate.py` still exits 0 on the shipped corpus, and `tests/test_validate_nested_directory_refused.py` builds a fixture with a nested directory and fails before the change. **Issue:** #199. (done 2026-12-19 14:44: `validate_fixture` now reports every directory entry as `unexpected directory: <name>`, one problem each, in name order, without entering it, so a symlink to a directory is reported and not followed. `SCHEMA.md` section 1 says so. `tests/test_validate_nested_directory.py` pinned the opposite, that a nested directory is invisible; its two tests that asserted the blind spot now assert the new problem, on the reason that the schema allows exactly two files and a copied tree is the shape a careless `cp -r` leaves, and its two tests about a real extra file and a missing file are unchanged. The new suite pins the message, one problem per directory, nothing said about what is inside, a directory named like a required file not standing in for it, the symlink and loop cases, and the shipped corpus still clean; six of its eight cases fail on the old code.)
+- [x] **2.85** Document the roadmap progress tooling in `docs/roadmap-progress.md`, covering the marker contract, task and gate parsing, regeneration, `--check` exit codes and the expected diff. S. Deps: none. Done when: the guide exists, `CONTRIBUTING.md` links to it, and the progress table is regenerated. **Issue:** #123. (done 2026-12-19 18:35: added `docs/roadmap-progress.md` and linked it from `CONTRIBUTING.md`.)
+- [x] **2.86** Document the README metrics sync and its markers in `docs/metrics-sync.md`, covering the marker pairs, the generated indicators, the badge JSON endpoints and `--check` troubleshooting. S. Deps: none. Done when: the guide exists, `CONTRIBUTING.md` links to it, and `python3 scripts/sync_readme.py --check` passes. **Issue:** #124. (done 2026-12-19 18:35: added `docs/metrics-sync.md` and linked it from `CONTRIBUTING.md`.)
+- [x] **2.87** Align the local checks block in `CONTRIBUTING.md` with `ci.yml` and `roadmap-check.yml`, add `python3 scripts/sync_readme.py --check`, and document each gate in `docs/contributing-checks.md`. S. Deps: none. Done when: the checks block includes the sync check, the guide maps every command to its CI step, and the documentation link count test is updated. **Issue:** #125. (done 2026-12-19 18:35: added `docs/contributing-checks.md`, added the sync check to `CONTRIBUTING.md` and updated `tests/test_docs_link_check.py`.)
+- [x] **2.88** Publish the label and tier guide in `docs/labels.md`, covering allowed type, area, complexity and program labels, path ownership and banned labels. S. Deps: none. Done when: the guide agrees with the issue forms and `CONTRIBUTING.md`, and `CONTRIBUTING.md` links to it. **Issue:** #128. (done 2026-12-19 18:35: added `docs/labels.md` and linked it from `CONTRIBUTING.md`.)
 
 ### Phase 3: Consumer contract
 
@@ -249,6 +253,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-19T18:35Z | Tasks 2.85 to 2.88 (closing #123, #124, #125, #128): add `docs/roadmap-progress.md`, `docs/metrics-sync.md`, `docs/contributing-checks.md` and `docs/labels.md`, link them from `CONTRIBUTING.md`, add `python3 scripts/sync_readme.py --check` to the local checks block, and update the docs link count test. | 2.85, 2.86, 2.87, 2.88 |
 | 2026-12-19 14:57 | Task 3.13 (closing #202): `tools/manifest.py` names a fixture directory that has one of its two files on stderr, in `validate.py`'s words, and exits 1, instead of leaving it out of the manifest; a directory with neither file and a hidden directory are still skipped. `tests/test_manifest_incomplete.py` pins both halves. README metrics and test badge data were regenerated for the added cases. | 3.8 |
 | 2026-12-19 14:54 | Task 3.15 (closing #201): `tools/capture.py` fetches the root document once per run and writes the bytes it verified, through a new `read_root` that `verify_network` wraps; `tests/test_capture_root_single_fetch.py` counts the requests. README metrics and test badge data were regenerated for the added cases. | 3.15 |
 | 2026-12-19 14:51 | Task 3.14 (closing #200): `scripts/sync_readme.py --check` no longer creates `site/data/` before it compares, so a failing check leaves the tree it checked as it found it, and a normal run still creates the directory. `tests/test_readme_check_is_read_only.py` pins both halves against a temporary directory. README metrics and test badge data were regenerated for the added cases. | 3.14 |
