@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-22T15:49Z (merge main for PR #309)
+Last updated: 2026-12-22T15:57Z (merge main for PR #308)
 
 
 
@@ -39,8 +39,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 91 | 93 | 98% |
-| 3 | Consumer contract | 27 | 28 | 96% |
-| **All phases** | **Readiness total** | **134** | **137** | **98%** |
+| 3 | Consumer contract | 28 | 29 | 97% |
+| **All phases** | **Readiness total** | **135** | **138** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -258,6 +258,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.29** Stop `scripts/sync_readme.py` from inventing a corpus size when `fixtures/` is missing: `count_fixtures()` returns 0 and says so in its docstring, matching `count_networks()`. S. Deps: 3.8. Done when: `--check` still exits 0 on the real checkout and `tests/test_readme_missing_corpus.py` pins the missing-directory count. **Issue:** #174. (done 2026-12-20: the fallback of 9 is gone, a missing directory measures as zero, and the new suite pins the zero, the real count and the half-fixture case.)
 - [x] **3.28** Make mypy check the whole tree instead of a hand-maintained list: `pyproject.toml` names directories, `tools/` and `scripts/` become packages so `capture` has one import name, and the type errors the wider list surfaced are fixed. S. Deps: none. Done when: `mypy` exits 0 with the wider list. **Issue:** #175. (done 2026-12-20: `files` now lists `tools`, `scripts` and `tests`, 28 test modules import `from tools import capture` instead of a bare `capture`, and eleven files gained narrow type annotations; `mypy` checks 162 files where it checked 20 before.)
 - [x] **3.30** Add `--fixtures-dir` to `tools/manifest.py` so a consumer can pin a vendored corpus without importing the module. S. Deps: 3.1. Done when: the flag prints the manifest for the given directory, the default output is byte identical, a missing directory prints one stderr line and exits non-zero, and `tests/test_manifest_dir_flag.py` pins all three. **Issue:** #176. (done 2026-12-20: `main()` passes the flag to `build_manifest()` and `find_incomplete()`, an absent directory prints `manifest: no fixtures directory at <path>` and returns 1, and the new suite covers the flag, the default and the missing directory.)
+- [x] **3.31** Derive `PASSPHRASES` in `tools/capture.py` from `validate.NETWORKS` so the validator holds the single passphrase table, while the endpoint URLs stay in the capture tool. S. Deps: none. Done when: every network in `ENDPOINTS` has a passphrase in `NETWORKS` with the same value, the passphrase literals no longer appear in the capture source, capture behaviour is unchanged, and `tests/test_capture_network_table.py` pins it. **Issue:** #194. (done 2026-12-20 03:05: `capture.py` imports `NETWORKS` and builds `PASSPHRASES` from each network's passphrase; the two passphrase literals are gone from the file and no passphrase value changed. `ENDPOINTS` still lives in `capture.py` and `validate.py` still imports nothing from `tools/` and makes no requests. The new suite has five cases, one of which fails on the old code (with a subtest for each passphrase literal); the existing passphrase, endpoint, verify_network and root-fetch suites pass unchanged.)
 
 ## 6. Decision log
 
@@ -273,6 +274,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-22T15:57Z | Task 3.31 (closing #194): `tools/capture.py` derives `PASSPHRASES` from `validate.NETWORKS` and drops its two literal passphrase entries; `ENDPOINTS` stays in the tool, no passphrase value changed, and `validate.py` neither imports from `tools/` nor touches the network. `tests/test_capture_network_table.py` pins the shared keys and values, the absence of both literals from the capture source, and the endpoints staying in the tool. README metrics and test badge data were regenerated for the added cases. | 3.31 |
 | 2026-12-22T15:49Z | Tasks 2.93, 3.29, 3.28 and 3.30 (closing #177, #174, #175, #176): `validate.py` reports a stray file directly under `fixtures/` as `fixtures: unexpected file(s): <name>` while keeping `fixtures/README.md` exempt, `count_fixtures()` measures a missing `fixtures/` as zero instead of nine, `pyproject.toml` type-checks whole directories so `mypy` covers 162 files instead of 20, and `tools/manifest.py` gains `--fixtures-dir`. New suites `tests/test_validate_stray_root_file.py`, `tests/test_readme_missing_corpus.py` and `tests/test_manifest_dir_flag.py` pin the three behaviors. | 2.93, 3.29, 3.28, 3.30 |
 | 2026-12-22T15:43Z | Task 3.23 (closing #186): `scripts/sync_readme.py` reports a test suite that fails to load as one stderr line and exit 2 instead of a traceback, with no literal test-count fallback; `tests/test_readme_test_count_failure.py` breaks the import in a temporary copy and pins the failure. README metrics and test badge data were regenerated for the added cases. | 3.23 |
 | 2026-12-22T15:41Z | Task 3.21 (closing #115): add the consumer digest verification guide at `docs/consumers/verify-digest.md` with standard-library Python and Go examples, synthetic fixture handling, mismatch handling, and troubleshooting; link the guide from `README.md` and `site/consumers.html`. | 3.21 |
