@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-22T15:41Z (merge main for PR #312)
+Last updated: 2026-12-22T15:43Z (merge main for PR #311)
 
 
 
@@ -39,8 +39,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 88 | 90 | 98% |
-| 3 | Consumer contract | 21 | 22 | 95% |
-| **All phases** | **Readiness total** | **125** | **128** | **98%** |
+| 3 | Consumer contract | 22 | 23 | 96% |
+| **All phases** | **Readiness total** | **126** | **129** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -247,6 +247,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.18** Document why the corpus carries no expectations or rule ids in `docs/consumers/no-expectations.md`, covering the separation between objective chain data and consumer evaluation engines. M. Deps: none. Done when: the guide exists, README.md and SCHEMA.md link to it, and all verification commands pass. **Issue:** #117. (done 2026-12-21 09:00: added the guide and linked it from README.md and SCHEMA.md.)
 - [x] **3.22** Add a runnable consumer loader example at `examples/load_every_fixture.py` that walks `fixtures/` in sorted directory order, loads `account.json` and `fixture.toml` together with standard library modules only, prints fixture details with safe optional-field access, and reports missing files or parse errors cleanly. S. Deps: none. Done when: the example runs against the corpus, `README.md` links it from "Using it from another project", and documentation and roadmap checks pass. **Issue:** #116. (done 2026-12-21 00:44: added `examples/load_every_fixture.py`, linked it from `README.md`, and regenerated the progress table.)
 - [x] **3.21** Add a consumer guide for verifying fixture SHA-256 digests at `docs/consumers/verify-digest.md`, with standard-library Python and Go examples, synthetic fixture handling, mismatch handling, and troubleshooting; link it from `README.md` and `site/consumers.html`. S. Deps: none. Done when: the guide covers the sidecar format and validation logic, the links resolve, and documentation checks pass. **Issue:** #115. (done 2026-12-21 00:21: added `docs/consumers/verify-digest.md`, linked it from `README.md` and `site/consumers.html`, and verified with `python3 scripts/check_docs_links.py`.)
+- [x] **3.23** Make `count_tests()` in `scripts/sync_readme.py` report a suite that fails to load instead of falling back to a fixed count, with `--check` exiting non-zero and no traceback. S. Deps: 3.5. Done when: a broken test import makes `count_tests()` raise and `--check` exit non-zero with one stderr line, no literal test-count fallback remains, and `tests/test_readme_test_count_failure.py` pins the failure on a temporary copy. **Issue:** #186. (done 2026-12-20 15:06: `count_tests()` raises `TestCountError` when `test_validate` cannot load or discovery records errors, flattening the discovery errors to one line; `main` prints `sync_readme: <message>` with no traceback and exits 2. The new suite copies the script into a temporary tree with a broken import and pins both the failure and the untouched README.)
 
 ## 6. Decision log
 
@@ -262,6 +263,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-22T15:43Z | Task 3.23 (closing #186): `scripts/sync_readme.py` reports a test suite that fails to load as one stderr line and exit 2 instead of a traceback, with no literal test-count fallback; `tests/test_readme_test_count_failure.py` breaks the import in a temporary copy and pins the failure. README metrics and test badge data were regenerated for the added cases. | 3.23 |
 | 2026-12-22T15:41Z | Task 3.21 (closing #115): add the consumer digest verification guide at `docs/consumers/verify-digest.md` with standard-library Python and Go examples, synthetic fixture handling, mismatch handling, and troubleshooting; link the guide from `README.md` and `site/consumers.html`. | 3.21 |
 | 2026-12-21 00:44 | Task 3.22 (closing #116): add the runnable loader example `examples/load_every_fixture.py`, which walks `fixtures/` in sorted order, loads `account.json` and `fixture.toml` with standard library modules only, and exits non-zero on missing or malformed files; link it from `README.md`. | 3.22 |
 | 2026-12-20 00:14 | Task 3.17 (closing #198): `scripts/sync_readme.py` names an unparseable fixture sidecar on stderr in one line and exits 2 before writing anything, instead of swallowing the error in `generate_accounts_table` and `count_networks` and crashing with a traceback in `fixture_shape_labels`; `tests/test_readme_broken_sidecar.py` pins it on a temporary copy. README metrics and test badge data were regenerated for the added cases. | 3.17 |
