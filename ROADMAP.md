@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-22T15:45Z (tasks 2.91, 2.92, 3.20, 3.24; merged main)
+Last updated: 2026-12-22T15:49Z (merge main for PR #309)
 
 
 
@@ -38,9 +38,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 90 | 92 | 98% |
-| 3 | Consumer contract | 24 | 25 | 96% |
-| **All phases** | **Readiness total** | **130** | **133** | **98%** |
+| 2 | Coverage | 91 | 93 | 98% |
+| 3 | Consumer contract | 27 | 28 | 96% |
+| **All phases** | **Readiness total** | **134** | **137** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -223,6 +223,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **2.91** Exercise `scripts/sync_readme.py --check` against a stale README in a temporary directory. S. Deps: 0. Done when: a stale metrics table exits 1 with a message and writes nothing, and a synchronized one exits 0. **Issue:** #134. (done 2026-12-20 13:28: `tests/test_sync_readme.py`.)
 - [x] **2.92** Pin the exact table `render()` in `scripts/roadmap_progress.py` produces across phase states. S. Deps: 0. Done when: empty, partial and complete phases, the readiness row and the gate row are compared as exact strings. **Issue:** #135. (done 2026-12-20 13:28: `tests/test_roadmap_progress.py`.)
 
+- [x] **2.93** Report a regular file directly under `fixtures/` as `fixtures: unexpected file(s): <name>`, so a stray editor backup or a half-moved fixture is not silently walked past. S. Deps: none. Done when: a stray file produces one problem naming it, `fixtures/README.md` stays exempt as the documented index, the shipped corpus still exits 0, and `tests/test_validate_stray_root_file.py` pins the message and exit code 1. **Issue:** #177. (done 2026-12-20: `validate()` now reports every non-directory entry under `fixtures/` except `README.md`, a symlink to a directory is still walked as a directory, and the new suite pins the message, name order, the README exemption, the symlink choice and the CLI exit code.)
+
 ### Phase 3: Consumer contract
 
 - [x] **3.1** `tools/manifest.py`: print one JSON line per fixture with id, account id, network, ledger and `sha256`, so a consumer can pin the corpus by content instead of by commit. M. Deps: 0.4. Done when: its output is reproducible from a clean checkout and a test asserts the line count equals the fixture count. **Issue:** #17. (done 2026-11-20: `tools/manifest.py` outputs sorted JSON lines, verified with `tests/test_manifest.py`; issue #17.)
@@ -234,9 +236,9 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.7** Compute each manifest record's `sha256` from `account.json` bytes instead of copying the sidecar value, and fail when the sidecar contradicts the bytes. S. Deps: 3.1. Done when: the hash comes from the file bytes, a mismatch prints on stderr and exits non-zero, and `tests/test_manifest_hash.py` pins a tampered copy. **Issue:** #184. (done 2026-12-19 14:50: `tools/manifest.py` hashes `account.json` directly and refuses a sidecar mismatch with an error on stderr and exit code 1; `tests/test_manifest_hash.py` pins the failure.)
 - [x] **3.8** Remove the hardcoded network split fallback in `scripts/sync_readme.py` so a missing `fixtures/` directory measures as `(0, 0)` instead of `(8, 1)`. S. Deps: 2.12. Done when: a missing directory yields `(0, 0)` with the docstring saying so, `--check` still exits 0 on the real corpus, and `tests/test_readme_network_split.py` covers the missing-directory case. **Issue:** #185. (done 2026-12-19 14:50: `count_networks` returns `(0, 0)` when `fixtures/` is absent, the README still checks clean, and `tests/test_readme_network_split.py` pins the missing-directory case.)
 
-- [x] **3.6** Default capture to the repository root from any working directory and preserve explicit overrides (#179); document and display the default in CLI help.
-- [x] **3.7** Omit uncaptured ledger provenance from synthetic manifest records and retain captured output byte for byte (#180).
-- [x] **3.8** Escape scenario pipes in generated account table cells while preserving sorted rows (#187).
+- [x] **3.25** Default capture to the repository root from any working directory and preserve explicit overrides (#179); document and display the default in CLI help.
+- [x] **3.26** Omit uncaptured ledger provenance from synthetic manifest records and retain captured output byte for byte (#180).
+- [x] **3.27** Escape scenario pipes in generated account table cells while preserving sorted rows (#187).
 - [x] **3.9** Share the validator seed-token boundaries with capture, preserving refusal of bounded tokens (#189).
 - [x] **3.10** Warn once on stderr when a capture records an unreported server version as `unknown`, and document its meaning (#190).
 - [x] **3.11** Make `scripts/sync_readme.py --check` read only: `sync` no longer creates `site/data/` before it branches on `check`. S. Deps: 3.5. Done when: a `--check` run creates no directory and writes no file, a normal run still creates `site/data/` when it is missing, and `tests/test_readme_check_is_read_only.py` removes the directory, runs the check and asserts it is still absent. **Issue:** #200. (done 2026-12-19 14:51: the `DATA_DIR.mkdir` call is now under `if not check`. The check still compares every file and still fails on a missing or stale one; it just no longer builds the directory it is comparing against, so `rm -rf site/data && python3 scripts/sync_readme.py --check` exits 1 and `ls site` shows no `data`, and a normal run recreates the three badge files. The new suite points `DATA_DIR` and `README_PATH` at a temporary directory and pins six cases: a check without the directory creates nothing and fails, a normal run creates the directory and the files, a check after a normal run passes and changes nothing, a stale badge and a stale README block each still fail and are not repaired, and the command line exits 1 on a check and 0 on a run. `pages.yml` and `roadmap-check.yml` run the check after a checkout where `site/data` is tracked, so neither needs the script to create it; two of the six cases fail on the old code.)
@@ -253,6 +255,10 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.20** Check that every page in `site/` is reachable from the navigation. S. Deps: 0. Done when: an orphan page or a nav link to a missing file fails with its name. **Issue:** #136. (done 2026-12-20 13:28: `scripts/check_site_nav.py`, run against the committed site by `tests/test_check_site_nav.py`.)
 - [x] **3.24** Derive the fixture count in the manifest contract test. XS. Deps: 0. Done when: `tests/test_manifest.py` holds no literal count and a new fixture directory changes the expectation without an edit. **Issue:** #173. (done 2026-12-20 13:28: the count is read from `fixtures/` by the same two-file rule `build_manifest()` uses.)
 
+- [x] **3.29** Stop `scripts/sync_readme.py` from inventing a corpus size when `fixtures/` is missing: `count_fixtures()` returns 0 and says so in its docstring, matching `count_networks()`. S. Deps: 3.8. Done when: `--check` still exits 0 on the real checkout and `tests/test_readme_missing_corpus.py` pins the missing-directory count. **Issue:** #174. (done 2026-12-20: the fallback of 9 is gone, a missing directory measures as zero, and the new suite pins the zero, the real count and the half-fixture case.)
+- [x] **3.28** Make mypy check the whole tree instead of a hand-maintained list: `pyproject.toml` names directories, `tools/` and `scripts/` become packages so `capture` has one import name, and the type errors the wider list surfaced are fixed. S. Deps: none. Done when: `mypy` exits 0 with the wider list. **Issue:** #175. (done 2026-12-20: `files` now lists `tools`, `scripts` and `tests`, 28 test modules import `from tools import capture` instead of a bare `capture`, and eleven files gained narrow type annotations; `mypy` checks 162 files where it checked 20 before.)
+- [x] **3.30** Add `--fixtures-dir` to `tools/manifest.py` so a consumer can pin a vendored corpus without importing the module. S. Deps: 3.1. Done when: the flag prints the manifest for the given directory, the default output is byte identical, a missing directory prints one stderr line and exits non-zero, and `tests/test_manifest_dir_flag.py` pins all three. **Issue:** #176. (done 2026-12-20: `main()` passes the flag to `build_manifest()` and `find_incomplete()`, an absent directory prints `manifest: no fixtures directory at <path>` and returns 1, and the new suite covers the flag, the default and the missing directory.)
+
 ## 6. Decision log
 
 | ID | Decision | Status | Notes |
@@ -267,6 +273,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-22T15:49Z | Tasks 2.93, 3.29, 3.28 and 3.30 (closing #177, #174, #175, #176): `validate.py` reports a stray file directly under `fixtures/` as `fixtures: unexpected file(s): <name>` while keeping `fixtures/README.md` exempt, `count_fixtures()` measures a missing `fixtures/` as zero instead of nine, `pyproject.toml` type-checks whole directories so `mypy` covers 162 files instead of 20, and `tools/manifest.py` gains `--fixtures-dir`. New suites `tests/test_validate_stray_root_file.py`, `tests/test_readme_missing_corpus.py` and `tests/test_manifest_dir_flag.py` pin the three behaviors. | 2.93, 3.29, 3.28, 3.30 |
 | 2026-12-22T15:43Z | Task 3.23 (closing #186): `scripts/sync_readme.py` reports a test suite that fails to load as one stderr line and exit 2 instead of a traceback, with no literal test-count fallback; `tests/test_readme_test_count_failure.py` breaks the import in a temporary copy and pins the failure. README metrics and test badge data were regenerated for the added cases. | 3.23 |
 | 2026-12-22T15:41Z | Task 3.21 (closing #115): add the consumer digest verification guide at `docs/consumers/verify-digest.md` with standard-library Python and Go examples, synthetic fixture handling, mismatch handling, and troubleshooting; link the guide from `README.md` and `site/consumers.html`. | 3.21 |
 | 2026-12-21 00:44 | Task 3.22 (closing #116): add the runnable loader example `examples/load_every_fixture.py`, which walks `fixtures/` in sorted order, loads `account.json` and `fixture.toml` with standard library modules only, and exits non-zero on missing or malformed files; link it from `README.md`. | 3.22 |
