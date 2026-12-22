@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-22T17:00Z (merge main for PR #306)
+Last updated: 2026-12-22T17:01Z (merge main for PR #305)
 
 
 
@@ -38,9 +38,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 91 | 93 | 98% |
+| 2 | Coverage | 92 | 94 | 98% |
 | 3 | Consumer contract | 30 | 31 | 97% |
-| **All phases** | **Readiness total** | **137** | **140** | **98%** |
+| **All phases** | **Readiness total** | **138** | **141** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -224,6 +224,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **2.92** Pin the exact table `render()` in `scripts/roadmap_progress.py` produces across phase states. S. Deps: 0. Done when: empty, partial and complete phases, the readiness row and the gate row are compared as exact strings. **Issue:** #135. (done 2026-12-20 13:28: `tests/test_roadmap_progress.py`.)
 
 - [x] **2.93** Report a regular file directly under `fixtures/` as `fixtures: unexpected file(s): <name>`, so a stray editor backup or a half-moved fixture is not silently walked past. S. Deps: none. Done when: a stray file produces one problem naming it, `fixtures/README.md` stays exempt as the documented index, the shipped corpus still exits 0, and `tests/test_validate_stray_root_file.py` pins the message and exit code 1. **Issue:** #177. (done 2026-12-20: `validate()` now reports every non-directory entry under `fixtures/` except `README.md`, a symlink to a directory is still walked as a directory, and the new suite pins the message, name order, the README exemption, the symlink choice and the CLI exit code.)
+- [x] **2.94** Hold `corpus/root-<network>.json` to the fixture files' byte rules: read it as bytes and refuse CRLF line endings, a missing final newline and a leading UTF-8 byte order mark on the root path. S. Deps: none. Done when: each case is one structured problem line on that path, the BOM is named rather than reported as generic invalid JSON, the shipped root documents pass unchanged, and `tests/test_validate_root_bytes.py` pins the messages. **Issue:** #191. (done 2026-12-20 02:58: `check_root` applies the byte checks to the bytes it already read, before `json.loads`; a BOM returns early so the generic parse error cannot stand in for the named refusal. The new suite has five cases across both networks, three of which fail on the old code. Four rows of `tests/test_validate_root_malformed.py` ended without a newline, so three now end with one and the empty file has its own test expecting both the parse and newline problems; `tests/test_validate_root_prefix.py`'s bad-passphrase payload now ends with a newline for the same reason. `validate.py` and the shipped corpus are otherwise unchanged.)
 
 ### Phase 3: Consumer contract
 
@@ -276,6 +277,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-22T17:01Z | Task 2.94 (closing #191): `validate.py` now reads `corpus/root-<network>.json` as bytes and refuses CRLF line endings, a missing final newline and a leading UTF-8 byte order mark on the root path, naming the BOM before parsing instead of leaving json to call it "not JSON"; the two shipped root documents pass unchanged. `tests/test_validate_root_bytes.py` pins the three messages, and the malformed-root suite's rows that lacked a newline end with one (the empty file moves to its own test expecting both problems). README metrics and test badge data were regenerated for the added cases. | 2.94 |
 | 2026-12-22T17:00Z | Task 3.33 (closing #192): `tools/capture.py` refuses `--update` when the fixture directory holds an entry other than `account.json` and `fixture.toml`, naming the unexpected file(s) and exiting 2 before any request; entries are listed by name only, so symlinks are reported and never followed, and nothing is deleted. `tests/test_capture_update_stray_file.py` pins the refusal, the untouched fixture and the symlink case. README metrics and test badge data were regenerated for the added cases. | 3.33 |
 | 2026-12-22T16:57Z | Task 3.32 (closing #193): `tools/capture.py` imports `ID_SHAPE` from `validate.py` and drops its own `re.compile` of the kebab-case grammar; the refusal text and the accept/refuse behaviour are unchanged. `tests/test_capture_id_grammar.py` pins the shared object, the pattern and flags, both boundary tables and an AST check that capture no longer defines `ID_SHAPE` (re.compile caches by pattern, so object identity alone can pass). README metrics and test badge data were regenerated for the added cases. | 3.32 |
 | 2026-12-22T15:57Z | Task 3.31 (closing #194): `tools/capture.py` derives `PASSPHRASES` from `validate.NETWORKS` and drops its two literal passphrase entries; `ENDPOINTS` stays in the tool, no passphrase value changed, and `validate.py` neither imports from `tools/` nor touches the network. `tests/test_capture_network_table.py` pins the shared keys and values, the absence of both literals from the capture source, and the endpoints staying in the tool. README metrics and test badge data were regenerated for the added cases. | 3.31 |
