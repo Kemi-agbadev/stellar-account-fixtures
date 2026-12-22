@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-22T16:57Z (merge main for PR #307)
+Last updated: 2026-12-22T17:00Z (merge main for PR #306)
 
 
 
@@ -39,8 +39,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 91 | 93 | 98% |
-| 3 | Consumer contract | 29 | 30 | 97% |
-| **All phases** | **Readiness total** | **136** | **139** | **98%** |
+| 3 | Consumer contract | 30 | 31 | 97% |
+| **All phases** | **Readiness total** | **137** | **140** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -260,6 +260,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.30** Add `--fixtures-dir` to `tools/manifest.py` so a consumer can pin a vendored corpus without importing the module. S. Deps: 3.1. Done when: the flag prints the manifest for the given directory, the default output is byte identical, a missing directory prints one stderr line and exits non-zero, and `tests/test_manifest_dir_flag.py` pins all three. **Issue:** #176. (done 2026-12-20: `main()` passes the flag to `build_manifest()` and `find_incomplete()`, an absent directory prints `manifest: no fixtures directory at <path>` and returns 1, and the new suite covers the flag, the default and the missing directory.)
 - [x] **3.31** Derive `PASSPHRASES` in `tools/capture.py` from `validate.NETWORKS` so the validator holds the single passphrase table, while the endpoint URLs stay in the capture tool. S. Deps: none. Done when: every network in `ENDPOINTS` has a passphrase in `NETWORKS` with the same value, the passphrase literals no longer appear in the capture source, capture behaviour is unchanged, and `tests/test_capture_network_table.py` pins it. **Issue:** #194. (done 2026-12-20 03:05: `capture.py` imports `NETWORKS` and builds `PASSPHRASES` from each network's passphrase; the two passphrase literals are gone from the file and no passphrase value changed. `ENDPOINTS` still lives in `capture.py` and `validate.py` still imports nothing from `tools/` and makes no requests. The new suite has five cases, one of which fails on the old code (with a subtest for each passphrase literal); the existing passphrase, endpoint, verify_network and root-fetch suites pass unchanged.)
 - [x] **3.32** Import `ID_SHAPE` in `tools/capture.py` from `validate.py` instead of compiling a second copy, so the kebab-case fixture-id grammar has one definition. S. Deps: none. Done when: both modules expose the same pattern, an invalid id still gets the unchanged refusal text, a valid id behaves the same, and `tests/test_capture_id_grammar.py` pins that capture defines no local copy. **Issue:** #193. (done 2026-12-20 03:03: `capture.py` imports `ID_SHAPE` beside the other validator names and no longer calls `re.compile` for it; `validate.py` still imports nothing from `tools/`, so the direction stays one way. `tests/test_capture_id_grammar.py` asserts the same pattern and flags, the boundary tables in both directions, the unchanged `fixture id ... is not kebab-case` refusal, and an AST check that capture has no `ID_SHAPE` assignment, because `re.compile` caches by pattern and object identity alone passed on the old code. The new suite has four cases; the AST case fails on the old code.)
+- [x] **3.33** Refuse `--update` in `tools/capture.py` when the target fixture directory holds anything beyond `account.json` and `fixture.toml`, naming every unexpected entry before any network request. S. Deps: none. Done when: a stray file makes `capture()` raise `Refused` and `main()` exit 2 without fetching, nothing is deleted or followed, a first capture and a clean update are unchanged, and `tests/test_capture_update_stray_file.py` pins it. **Issue:** #192. (done 2026-12-20 03:01: `unexpected_entries()` lists names only through `iterdir()`, so a symlink is reported by its own name and never traversed; `capture()` calls it after `existing_ledger()` and raises `Refused` naming the directory, the sorted unexpected entries and the two allowed files. Nothing is deleted: refusal was chosen over deletion so a file a contributor meant to keep cannot be removed by a re-capture. The new suite has six cases, four of which fail on the old code, and the two-file capture path is unchanged.)
 
 ## 6. Decision log
 
@@ -275,6 +276,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-22T17:00Z | Task 3.33 (closing #192): `tools/capture.py` refuses `--update` when the fixture directory holds an entry other than `account.json` and `fixture.toml`, naming the unexpected file(s) and exiting 2 before any request; entries are listed by name only, so symlinks are reported and never followed, and nothing is deleted. `tests/test_capture_update_stray_file.py` pins the refusal, the untouched fixture and the symlink case. README metrics and test badge data were regenerated for the added cases. | 3.33 |
 | 2026-12-22T16:57Z | Task 3.32 (closing #193): `tools/capture.py` imports `ID_SHAPE` from `validate.py` and drops its own `re.compile` of the kebab-case grammar; the refusal text and the accept/refuse behaviour are unchanged. `tests/test_capture_id_grammar.py` pins the shared object, the pattern and flags, both boundary tables and an AST check that capture no longer defines `ID_SHAPE` (re.compile caches by pattern, so object identity alone can pass). README metrics and test badge data were regenerated for the added cases. | 3.32 |
 | 2026-12-22T15:57Z | Task 3.31 (closing #194): `tools/capture.py` derives `PASSPHRASES` from `validate.NETWORKS` and drops its two literal passphrase entries; `ENDPOINTS` stays in the tool, no passphrase value changed, and `validate.py` neither imports from `tools/` nor touches the network. `tests/test_capture_network_table.py` pins the shared keys and values, the absence of both literals from the capture source, and the endpoints staying in the tool. README metrics and test badge data were regenerated for the added cases. | 3.31 |
 | 2026-12-22T15:49Z | Tasks 2.93, 3.29, 3.28 and 3.30 (closing #177, #174, #175, #176): `validate.py` reports a stray file directly under `fixtures/` as `fixtures: unexpected file(s): <name>` while keeping `fixtures/README.md` exempt, `count_fixtures()` measures a missing `fixtures/` as zero instead of nine, `pyproject.toml` type-checks whole directories so `mypy` covers 162 files instead of 20, and `tools/manifest.py` gains `--fixtures-dir`. New suites `tests/test_validate_stray_root_file.py`, `tests/test_readme_missing_corpus.py` and `tests/test_manifest_dir_flag.py` pin the three behaviors. | 2.93, 3.29, 3.28, 3.30 |
