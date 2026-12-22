@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-22T04:00Z (loader example; merged main)
+Last updated: 2026-12-22T15:41Z (merge main for PR #312)
 
 
 
@@ -39,8 +39,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 88 | 90 | 98% |
-| 3 | Consumer contract | 20 | 21 | 95% |
-| **All phases** | **Readiness total** | **124** | **127** | **98%** |
+| 3 | Consumer contract | 21 | 22 | 95% |
+| **All phases** | **Readiness total** | **125** | **128** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -246,6 +246,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 
 - [x] **3.18** Document why the corpus carries no expectations or rule ids in `docs/consumers/no-expectations.md`, covering the separation between objective chain data and consumer evaluation engines. M. Deps: none. Done when: the guide exists, README.md and SCHEMA.md link to it, and all verification commands pass. **Issue:** #117. (done 2026-12-21 09:00: added the guide and linked it from README.md and SCHEMA.md.)
 - [x] **3.22** Add a runnable consumer loader example at `examples/load_every_fixture.py` that walks `fixtures/` in sorted directory order, loads `account.json` and `fixture.toml` together with standard library modules only, prints fixture details with safe optional-field access, and reports missing files or parse errors cleanly. S. Deps: none. Done when: the example runs against the corpus, `README.md` links it from "Using it from another project", and documentation and roadmap checks pass. **Issue:** #116. (done 2026-12-21 00:44: added `examples/load_every_fixture.py`, linked it from `README.md`, and regenerated the progress table.)
+- [x] **3.21** Add a consumer guide for verifying fixture SHA-256 digests at `docs/consumers/verify-digest.md`, with standard-library Python and Go examples, synthetic fixture handling, mismatch handling, and troubleshooting; link it from `README.md` and `site/consumers.html`. S. Deps: none. Done when: the guide covers the sidecar format and validation logic, the links resolve, and documentation checks pass. **Issue:** #115. (done 2026-12-21 00:21: added `docs/consumers/verify-digest.md`, linked it from `README.md` and `site/consumers.html`, and verified with `python3 scripts/check_docs_links.py`.)
 
 ## 6. Decision log
 
@@ -261,6 +262,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-22T15:41Z | Task 3.21 (closing #115): add the consumer digest verification guide at `docs/consumers/verify-digest.md` with standard-library Python and Go examples, synthetic fixture handling, mismatch handling, and troubleshooting; link the guide from `README.md` and `site/consumers.html`. | 3.21 |
 | 2026-12-21 00:44 | Task 3.22 (closing #116): add the runnable loader example `examples/load_every_fixture.py`, which walks `fixtures/` in sorted order, loads `account.json` and `fixture.toml` with standard library modules only, and exits non-zero on missing or malformed files; link it from `README.md`. | 3.22 |
 | 2026-12-20 00:14 | Task 3.17 (closing #198): `scripts/sync_readme.py` names an unparseable fixture sidecar on stderr in one line and exits 2 before writing anything, instead of swallowing the error in `generate_accounts_table` and `count_networks` and crashing with a traceback in `fixture_shape_labels`; `tests/test_readme_broken_sidecar.py` pins it on a temporary copy. README metrics and test badge data were regenerated for the added cases. | 3.17 |
 | 2026-12-21 16:49 | Task 3.19 (closing #118): add `docs/consumers/shape-to-rule.md` mapping all 24 shape labels to consumer rule categories, mark the six uncovered labels, and link the guide from `site/consumers.html`. README and ROADMAP were updated. | 3.19 |
