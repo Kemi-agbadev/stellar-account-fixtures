@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-23T01:30Z (restored orphan-root test)
+Last updated: 2026-12-23T11:28Z (add documentation index)
 
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
@@ -37,9 +37,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 93 | 95 | 98% |
+| 2 | Coverage | 94 | 96 | 98% |
 | 3 | Consumer contract | 33 | 34 | 97% |
-| **All phases** | **Readiness total** | **142** | **145** | **98%** |
+| **All phases** | **Readiness total** | **143** | **146** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -226,6 +226,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **2.94** Hold `corpus/root-<network>.json` to the fixture files' byte rules: read it as bytes and refuse CRLF line endings, a missing final newline and a leading UTF-8 byte order mark on the root path. S. Deps: none. Done when: each case is one structured problem line on that path, the BOM is named rather than reported as generic invalid JSON, the shipped root documents pass unchanged, and `tests/test_validate_root_bytes.py` pins the messages. **Issue:** #191. (done 2026-12-20 02:58: `check_root` applies the byte checks to the bytes it already read, before `json.loads`; a BOM returns early so the generic parse error cannot stand in for the named refusal. The new suite has five cases across both networks, three of which fail on the old code. Four rows of `tests/test_validate_root_malformed.py` ended without a newline, so three now end with one and the empty file has its own test expecting both the parse and newline problems; `tests/test_validate_root_prefix.py`'s bad-passphrase payload now ends with a newline for the same reason. `validate.py` and the shipped corpus are otherwise unchanged.)
 - [x] **2.95** `tests/test_site_link_check.py`: parse every `site/*.html` page with the standard library `html.parser` and resolve each internal `href` and `src` against the files under `site/`, and each `#fragment` against an `id` (or `<a name>`) in the page it targets, so a renamed shape card or moved asset fails CI before `pages.yml` publishes it. S. Deps: none. Done when: the suite passes on the shipped site with zero dead references and reports a broken link as `site/<page>:<line>: <attr>="<value>": <why>`. **Issue:** #111. (done 2026-12-19 18:20: the shipped site resolves cleanly, external URLs are skipped and never fetched, and eight synthetic sites pin a missing page, a missing anchor in another page and in the same page, a missing asset, a link that leaves `site/`, every defect being reported rather than the first, and the valid forms (query strings, `./`, a bare `#`, `<a name>`). Renaming `id="has_home_domain"` in `site/shapes.html` fails it at `consumers.html:167`, `index.html:132` and `index.html:193`.)
 
+- [x] **2.96** `docs/README.md`: index the documentation on the current branch into specifications and core contracts, contributor workflows, consumer integration guides, specimen reference notes and static site pages; explain the difference between `docs/` Markdown and `site/` pages and give role-based starting points. S. Deps: none. Done when: every listed relative link resolves, all existing Markdown under `docs/` and `docs/consumers/` is indexed, and no link points to an unmerged guide. **Issue:** #122. (done 2026-12-23 11:28: indexed the 14 existing Markdown files under `docs/` and the six consumer guides present on this branch; `scripts/check_docs_links.py` reports 0 broken links.)
+
 ### Phase 3: Consumer contract
 
 - [x] **3.1** `tools/manifest.py`: print one JSON line per fixture with id, account id, network, ledger and `sha256`, so a consumer can pin the corpus by content instead of by commit. M. Deps: 0.4. Done when: its output is reproducible from a clean checkout and a test asserts the line count equals the fixture count. **Issue:** #17. (done 2026-11-20: `tools/manifest.py` outputs sorted JSON lines, verified with `tests/test_manifest.py`; issue #17.)
@@ -280,6 +282,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-23T11:28Z | Task 2.96 (closing #122): add `docs/README.md` as the documentation index for the branch, covering core contracts, contributor workflows, consumer integration guides, specimen notes and role-based starting points, and explain the `docs/` versus `site/` distinction without linking unmerged guides. | 2.96 |
 | 2026-12-22T17:01Z | Task 2.94 (closing #191): `validate.py` now reads `corpus/root-<network>.json` as bytes and refuses CRLF line endings, a missing final newline and a leading UTF-8 byte order mark on the root path, naming the BOM before parsing instead of leaving json to call it "not JSON"; the two shipped root documents pass unchanged. `tests/test_validate_root_bytes.py` pins the three messages, and the malformed-root suite's rows that lacked a newline end with one (the empty file moves to its own test expecting both problems). README metrics and test badge data were regenerated for the added cases. | 2.94 |
 | 2026-12-22T17:00Z | Task 3.33 (closing #192): `tools/capture.py` refuses `--update` when the fixture directory holds an entry other than `account.json` and `fixture.toml`, naming the unexpected file(s) and exiting 2 before any request; entries are listed by name only, so symlinks are reported and never followed, and nothing is deleted. `tests/test_capture_update_stray_file.py` pins the refusal, the untouched fixture and the symlink case. README metrics and test badge data were regenerated for the added cases. | 3.33 |
 | 2026-12-22T16:57Z | Task 3.32 (closing #193): `tools/capture.py` imports `ID_SHAPE` from `validate.py` and drops its own `re.compile` of the kebab-case grammar; the refusal text and the accept/refuse behaviour are unchanged. `tests/test_capture_id_grammar.py` pins the shared object, the pattern and flags, both boundary tables and an AST check that capture no longer defines `ID_SHAPE` (re.compile caches by pattern, so object identity alone can pass). README metrics and test badge data were regenerated for the added cases. | 3.32 |
