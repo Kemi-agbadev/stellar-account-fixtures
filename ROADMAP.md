@@ -5,6 +5,7 @@ Last updated: 2026-12-23T11:28Z (add documentation index)
 
 
 
+
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
 configured; `SCHEMA.md` section 8 says what the corpus does not do.
@@ -40,8 +41,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 94 | 96 | 98% |
-| 3 | Consumer contract | 35 | 36 | 97% |
-| **All phases** | **Readiness total** | **145** | **148** | **98%** |
+| 3 | Consumer contract | 36 | 37 | 97% |
+| **All phases** | **Readiness total** | **146** | **149** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -271,6 +272,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.36** `docs/consumers/vendoring.md`: vendor `account.json` together with `fixture.toml`, parse both, check the digest on every run and carry `network`, `ledger` and `captured_at` into test failure messages; linked from the README's "Using it from another project" section. S. Deps: 3.1. Done when: the guide's code runs against this checkout and its printed provenance matches the sidecar. **Issue:** #114. (done 2026-12-19 18:20: pinned by `tests/test_docs_consumer_guides.py`.)
 - [x] **3.37** `docs/consumers/networks.md`: explain the `public` and `testnet` sidecar values, why consumers must select fixtures for their target network, and provide runnable Python and shell filtering examples using current fixture counts; link the guide from the specimen matrix in `site/consumers.html`. S. Deps: 3.1. Done when: the guide's examples run against this checkout, the link resolves, and the documented counts match the sidecars. **Issue:** #121. (done 2026-12-23 11:05: verified against 15 fixtures, 12 public and 3 testnet; Python and shell examples run and print the documented output.)
 - [x] **3.38** `docs/consumers/posture-watch.md`: document the scheduled `posture-watch` workflow, the three drift categories and their actual detection limits, the shape-checked expectation fields, the `dry_run` input and the issue #29 triage workflow; link the guide from the README Checks section. S. Deps: none. Done when: the guide matches `.github/workflows/posture-watch.yml`, `.posture/gauge.toml` and the pinned Gauge commit, the README link resolves, and the documentation checks pass. **Issue:** #119. (done 2026-12-23 11:12: verified the pinned Gauge rule registry has only flag and account rules, documented the four shape-checked-only expectation fields, and added the Checks-section link without changing the workflow or policy.)
+- [x] **3.39** `docs/consumers/g5-evidence.md`: provide a structured evidence checklist, reusable Markdown template and independent reproduction steps for gate G5, clearly separating illustrative placeholders from real proof; link the guide from `README.md` and `site/consumers.html`. S. Deps: none. Done when: the checklist covers the consumer repository, revision, two or more fixture paths, test file and functions, command, real output and prerequisites, and G5 stays unticked. **Issue:** #120. (done 2026-12-23 11:20: documented the G5 requirements from `ROADMAP.md` section 3 and issue #6; no external consumer evidence exists yet, so gate G5 remains open.)
+
 
 
 ## 6. Decision log
@@ -288,6 +291,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 
 | When | What | Tasks |
 | 2026-12-23T11:28Z | Task 2.96 (closing #122): add `docs/README.md` as the documentation index for the branch, covering core contracts, contributor workflows, consumer integration guides, specimen notes and role-based starting points, and explain the `docs/` versus `site/` distinction without linking unmerged guides. | 2.96 |
+| 2026-12-23T11:20Z | Task 3.39 (closing #120): add `docs/consumers/g5-evidence.md` with the gate G5 evidence checklist, reusable submission template, illustrative placeholder example and maintainer reproduction steps; link it from README and `site/consumers.html`. Gate G5 remains unticked because no external consumer evidence is recorded. | 3.39 |
+
 | 2026-12-23T11:12Z | Task 3.38 (closing #119): add `docs/consumers/posture-watch.md` documenting the weekly workflow mechanics, the three drift categories, why signer and threshold rules are absent at the pinned Gauge commit, the four shape-checked-only expectation fields (`expected_signers`, `expected_thresholds`, `expect_locked`, `home_domain`), the `dry_run` input and issue #29 triage; link it from the README Checks section. | 3.38 |
 
 | 2026-12-23T11:05Z | Task 3.37 (closing #121): add `docs/consumers/networks.md` documenting the `public` and `testnet` sidecar values, why tests must select the network they target, and runnable Python and shell filtering examples verified against the current 15 fixtures (12 public, 3 testnet); link the guide from the specimen matrix in `site/consumers.html` and note that captured data is not live account state. | 3.37 |
