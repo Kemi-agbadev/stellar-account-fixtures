@@ -279,7 +279,10 @@ select a fixture by shape label and keep the expectation in Gauge, and
 `default-plain` as the false-positive baseline. Both were the
 reason this corpus exists, and neither has been pointed at these fixtures yet: that is gate G5, and
 until a consumer names the two or more files it reads in its own test suite the sentence above
-describes intent rather than a run.
+describes intent rather than a run. The
+[G5 evidence checklist](docs/consumers/g5-evidence.md) lists the consumer repository, commit,
+fixture paths, test names, command and real output a claim must include before the gate can be
+ticked.
 
 The third sibling is the one this corpus points at rather than the other way round:
 [stellar-posture-watch](https://github.com/posture-sec/stellar-posture-watch) is a scheduled
