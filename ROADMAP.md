@@ -1,6 +1,7 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-23T11:05Z (document fixture filtering by network)
+Last updated: 2026-12-23T11:12Z (document weekly posture watch capabilities)
+
 
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
@@ -38,8 +39,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 93 | 95 | 98% |
-| 3 | Consumer contract | 34 | 35 | 97% |
-| **All phases** | **Readiness total** | **143** | **146** | **98%** |
+| 3 | Consumer contract | 35 | 36 | 97% |
+| **All phases** | **Readiness total** | **144** | **147** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -266,6 +267,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.35** `docs/consumers/airlock.md`: Airlock detector tests that pair trigger fixtures with expected findings and use `default-plain` as the false-positive baseline, for a seed-shaped-string detector and a lone-key-reaches-high-threshold detector; linked from the README's Sibling projects paragraph. S. Deps: 3.1. Done when: the guide's code runs against this checkout. **Issue:** #113. (done 2026-12-19 18:20: `multisig-custody` triggers the lone-key detector and `testnet-multisig` and `default-plain` do not, read from the bytes; both embedded suites pass in `tests/test_docs_consumer_guides.py`.)
 - [x] **3.36** `docs/consumers/vendoring.md`: vendor `account.json` together with `fixture.toml`, parse both, check the digest on every run and carry `network`, `ledger` and `captured_at` into test failure messages; linked from the README's "Using it from another project" section. S. Deps: 3.1. Done when: the guide's code runs against this checkout and its printed provenance matches the sidecar. **Issue:** #114. (done 2026-12-19 18:20: pinned by `tests/test_docs_consumer_guides.py`.)
 - [x] **3.37** `docs/consumers/networks.md`: explain the `public` and `testnet` sidecar values, why consumers must select fixtures for their target network, and provide runnable Python and shell filtering examples using current fixture counts; link the guide from the specimen matrix in `site/consumers.html`. S. Deps: 3.1. Done when: the guide's examples run against this checkout, the link resolves, and the documented counts match the sidecars. **Issue:** #121. (done 2026-12-23 11:05: verified against 15 fixtures, 12 public and 3 testnet; Python and shell examples run and print the documented output.)
+- [x] **3.38** `docs/consumers/posture-watch.md`: document the scheduled `posture-watch` workflow, the three drift categories and their actual detection limits, the shape-checked expectation fields, the `dry_run` input and the issue #29 triage workflow; link the guide from the README Checks section. S. Deps: none. Done when: the guide matches `.github/workflows/posture-watch.yml`, `.posture/gauge.toml` and the pinned Gauge commit, the README link resolves, and the documentation checks pass. **Issue:** #119. (done 2026-12-23 11:12: verified the pinned Gauge rule registry has only flag and account rules, documented the four shape-checked-only expectation fields, and added the Checks-section link without changing the workflow or policy.)
+
 
 ## 6. Decision log
 
@@ -281,7 +284,9 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-23T11:12Z | Task 3.38 (closing #119): add `docs/consumers/posture-watch.md` documenting the weekly workflow mechanics, the three drift categories, why signer and threshold rules are absent at the pinned Gauge commit, the four shape-checked-only expectation fields (`expected_signers`, `expected_thresholds`, `expect_locked`, `home_domain`), the `dry_run` input and issue #29 triage; link it from the README Checks section. | 3.38 |
 | 2026-12-23T11:05Z | Task 3.37 (closing #121): add `docs/consumers/networks.md` documenting the `public` and `testnet` sidecar values, why tests must select the network they target, and runnable Python and shell filtering examples verified against the current 15 fixtures (12 public, 3 testnet); link the guide from the specimen matrix in `site/consumers.html` and note that captured data is not live account state. | 3.37 |
+
 | 2026-12-22T17:01Z | Task 2.94 (closing #191): `validate.py` now reads `corpus/root-<network>.json` as bytes and refuses CRLF line endings, a missing final newline and a leading UTF-8 byte order mark on the root path, naming the BOM before parsing instead of leaving json to call it "not JSON"; the two shipped root documents pass unchanged. `tests/test_validate_root_bytes.py` pins the three messages, and the malformed-root suite's rows that lacked a newline end with one (the empty file moves to its own test expecting both problems). README metrics and test badge data were regenerated for the added cases. | 2.94 |
 | 2026-12-22T17:00Z | Task 3.33 (closing #192): `tools/capture.py` refuses `--update` when the fixture directory holds an entry other than `account.json` and `fixture.toml`, naming the unexpected file(s) and exiting 2 before any request; entries are listed by name only, so symlinks are reported and never followed, and nothing is deleted. `tests/test_capture_update_stray_file.py` pins the refusal, the untouched fixture and the symlink case. README metrics and test badge data were regenerated for the added cases. | 3.33 |
 | 2026-12-22T16:57Z | Task 3.32 (closing #193): `tools/capture.py` imports `ID_SHAPE` from `validate.py` and drops its own `re.compile` of the kebab-case grammar; the refusal text and the accept/refuse behaviour are unchanged. `tests/test_capture_id_grammar.py` pins the shared object, the pattern and flags, both boundary tables and an AST check that capture no longer defines `ID_SHAPE` (re.compile caches by pattern, so object identity alone can pass). README metrics and test badge data were regenerated for the added cases. | 3.32 |

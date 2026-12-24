@@ -256,9 +256,12 @@ explain rather than a number to average out. Its first three runs, on 2026-11-05
 run, the run that opened issue #29 with no findings at ledger 5568533, and a run that found
 that issue by its state marker and left it alone. It triggers on `schedule` and
 `workflow_dispatch` only, never on a pull request, and its token can write issues in this
-repository and nothing else. The Gauge commit that action builds has no signer or threshold
-rule yet, so what that read can report today is a flag appearing, a home domain appearing, or
-the account ceasing to exist.
+repository and nothing else. The Gauge commit that action builds has no signer, threshold or
+home domain rule yet, so what that read can report today is a flag appearing or the account
+ceasing to exist. See
+[Weekly posture watch capabilities and limits](docs/consumers/posture-watch.md) for the exact
+workflow mechanics, the three drift categories, the shape-checked expectation fields, the
+`dry_run` input and the triage steps for issue #29.
 
 ## Status and licence
 
