@@ -3,6 +3,7 @@
 Last updated: 2026-12-23T11:28Z (add documentation index)
 
 
+
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
 configured; `SCHEMA.md` section 8 says what the corpus does not do.
@@ -38,8 +39,8 @@ empty gap list is gate G2.
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
 | 2 | Coverage | 94 | 96 | 98% |
-| 3 | Consumer contract | 33 | 34 | 97% |
-| **All phases** | **Readiness total** | **143** | **146** | **98%** |
+| 3 | Consumer contract | 34 | 35 | 97% |
+| **All phases** | **Readiness total** | **144** | **147** | **98%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -267,6 +268,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 - [x] **3.34** `docs/consumers/gauge.md`: a Gauge rule test that loads `fixtures/multisig-custody/account.json` with its sidecar, selects fixtures by `shape` labels from `SCHEMA.md` section 5, and keeps every expectation in Gauge's test rather than in the corpus; linked from the README's Sibling projects paragraph. S. Deps: 3.1. Done when: the guide's code runs against this checkout. **Issue:** #112. (done 2026-12-19 18:20: `tests/test_docs_consumer_guides.py` runs the guide's Python and checks its printed output.)
 - [x] **3.35** `docs/consumers/airlock.md`: Airlock detector tests that pair trigger fixtures with expected findings and use `default-plain` as the false-positive baseline, for a seed-shaped-string detector and a lone-key-reaches-high-threshold detector; linked from the README's Sibling projects paragraph. S. Deps: 3.1. Done when: the guide's code runs against this checkout. **Issue:** #113. (done 2026-12-19 18:20: `multisig-custody` triggers the lone-key detector and `testnet-multisig` and `default-plain` do not, read from the bytes; both embedded suites pass in `tests/test_docs_consumer_guides.py`.)
 - [x] **3.36** `docs/consumers/vendoring.md`: vendor `account.json` together with `fixture.toml`, parse both, check the digest on every run and carry `network`, `ledger` and `captured_at` into test failure messages; linked from the README's "Using it from another project" section. S. Deps: 3.1. Done when: the guide's code runs against this checkout and its printed provenance matches the sidecar. **Issue:** #114. (done 2026-12-19 18:20: pinned by `tests/test_docs_consumer_guides.py`.)
+- [x] **3.37** `docs/consumers/networks.md`: explain the `public` and `testnet` sidecar values, why consumers must select fixtures for their target network, and provide runnable Python and shell filtering examples using current fixture counts; link the guide from the specimen matrix in `site/consumers.html`. S. Deps: 3.1. Done when: the guide's examples run against this checkout, the link resolves, and the documented counts match the sidecars. **Issue:** #121. (done 2026-12-23 11:05: verified against 15 fixtures, 12 public and 3 testnet; Python and shell examples run and print the documented output.)
 
 ## 6. Decision log
 
@@ -283,6 +285,8 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 
 | When | What | Tasks |
 | 2026-12-23T11:28Z | Task 2.96 (closing #122): add `docs/README.md` as the documentation index for the branch, covering core contracts, contributor workflows, consumer integration guides, specimen notes and role-based starting points, and explain the `docs/` versus `site/` distinction without linking unmerged guides. | 2.96 |
+| 2026-12-23T11:05Z | Task 3.37 (closing #121): add `docs/consumers/networks.md` documenting the `public` and `testnet` sidecar values, why tests must select the network they target, and runnable Python and shell filtering examples verified against the current 15 fixtures (12 public, 3 testnet); link the guide from the specimen matrix in `site/consumers.html` and note that captured data is not live account state. | 3.37 |
+
 | 2026-12-22T17:01Z | Task 2.94 (closing #191): `validate.py` now reads `corpus/root-<network>.json` as bytes and refuses CRLF line endings, a missing final newline and a leading UTF-8 byte order mark on the root path, naming the BOM before parsing instead of leaving json to call it "not JSON"; the two shipped root documents pass unchanged. `tests/test_validate_root_bytes.py` pins the three messages, and the malformed-root suite's rows that lacked a newline end with one (the empty file moves to its own test expecting both problems). README metrics and test badge data were regenerated for the added cases. | 2.94 |
 | 2026-12-22T17:00Z | Task 3.33 (closing #192): `tools/capture.py` refuses `--update` when the fixture directory holds an entry other than `account.json` and `fixture.toml`, naming the unexpected file(s) and exiting 2 before any request; entries are listed by name only, so symlinks are reported and never followed, and nothing is deleted. `tests/test_capture_update_stray_file.py` pins the refusal, the untouched fixture and the symlink case. README metrics and test badge data were regenerated for the added cases. | 3.33 |
 | 2026-12-22T16:57Z | Task 3.32 (closing #193): `tools/capture.py` imports `ID_SHAPE` from `validate.py` and drops its own `re.compile` of the kebab-case grammar; the refusal text and the accept/refuse behaviour are unchanged. `tests/test_capture_id_grammar.py` pins the shared object, the pattern and flags, both boundary tables and an AST check that capture no longer defines `ID_SHAPE` (re.compile caches by pattern, so object identity alone can pass). README metrics and test badge data were regenerated for the added cases. | 3.32 |
